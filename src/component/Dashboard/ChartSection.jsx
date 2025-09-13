@@ -1,16 +1,16 @@
 import RevenueChart from "./RevenueChart";
 import SalesChart from "./SalesChart";
 
-const ChartSection = () => {
+const ChartSection = ({data}) => {
 
     return(
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div className="xl:col-span-2">
-              <RevenueChart/>
+              <RevenueChart data={data}/>
             </div>
            
             <div className="space-y-6">
-                <SalesChart/>
+                <SalesChart data={data}/>
             </div>
             <div></div>
         </div>

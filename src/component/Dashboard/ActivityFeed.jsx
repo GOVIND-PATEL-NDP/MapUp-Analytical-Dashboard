@@ -1,70 +1,39 @@
-import { Bell, Clock, CreditCard, Settings, ShoppingCart, User } from 'lucide-react'
+import { Bell, Car, Clock, CreditCard, Settings, ShoppingCart, User } from 'lucide-react'
 import React from 'react'
 
-const activities = [
-  {
-    id: 1,
-    type: 'user',
-    title: 'New user registered',
-    description: 'John Smith created an account',
-    time: '2 minutes ago',
-    icon: User,
-    byColor: 'bg-blue-100 dark:bg-blue-900/30'
-  },
-  {
-    id: 2,
-    type: 'order',
-    icon: ShoppingCart,
-    title: 'New order received',
-    description: 'Order #3847 for $2,390',
-    time: '5 minutes ago',
-    byColor: 'bg-emerald-100 dark:bg-emerald-900/30',
-    textColor: 'text-emerald-500'
-  },
-  {
-    id: 3,
-    type: 'payment',
-    icon: CreditCard,
-    title: 'Payment processed',
-    description: 'Payment of $1,199 completed',
-    time: '12 minutes ago',
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-100 dark:bg-purple-900/30'
-  },
-  {
-    id: 4,
-    type: 'system',
-    icon: Settings,
-    title: 'System update',
-    description: 'Database backup completed',
-    time: '1 hour ago',
-    color: 'text-orange-500',
-    bgColor: 'bg-orange-100 dark:bg-orange-900/30'
-  },
-  {
-    id: 5,
-    type: 'notification',
-    icon: Bell,
-    title: 'Low stock alert',
-    description: 'iPhone 15 Pro stock is low',
-    time: '2 hours ago',
-    color: 'text-red-500',
-    bgColor: 'bg-red-100 dark:bg-red-900/30'
+
+
+
+const ActivityFeed = ({data}) => {
+  if(!data || data.length ===0 ){
+    return (
+      <div className='p-6 text-center text-slate-500 dark:text-slate-400'>
+        No EV activities available
+      </div>
+    )
   }
-];
 
+  // Transform your dataset into feed items
 
+  const evActivities = data.slice(0,8).map((d,index)=>({
+    id : index+1,
+    icon : Car,
+    title : `New ${d.Make} ${d.Model} registered`,
+    description : `${d.ModelYear} ${d.City},${d.State}`,
+    time : `EV Range : ${d["Electric Range"] || "N/A"} mi`,
+    color : "text-blue-500",
+    bgColor : "bg-blue-100 dark:bg-blue-900/30",
+  }));
 
-const ActivityFeed = () => {
   return (
     <div className='bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 dark:border-slate-700/50'>
        <div className='p-6 border-b border-slate-200/50 dark:border-slate-700/50'>
           <div>
             <h3 className='text-lg font-bold text-slate-800 dark:text-white'>
-            Activity Feed
+            EV Activity Feed
             </h3>
             <p className='text-sm text-slate-500 dark:text-slate-400'>
-            Recent System Activites
+            Latest EV Registrations & updates
             </p>
 
           </div>
@@ -75,7 +44,7 @@ const ActivityFeed = () => {
        </div>
        <div className='p-6'>
         <div className='space-x-4'>
-            {activities.map((activity)=>{
+            {evActivities.map((activity)=>{
                 return (
                     <div key={activity.id} className='flex items-start gap-x-4 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors'>
              <div className={`p-2 rounded-lg ${activity.bgColor}`}>

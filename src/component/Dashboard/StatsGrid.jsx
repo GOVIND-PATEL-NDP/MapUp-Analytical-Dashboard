@@ -1,52 +1,99 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, DollarSign, Eye, ShoppingCart, Users } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Battery, Calendar, Car, Gauge } from "lucide-react";
 
-const stats = [
+const StatsGrid = ({data}) => {
+
+  if(!data || data.length===0) return null;
+
+  // --Dynamic values --
+
+  const totalEVs = data.length;
+
+  const uniqueMakes = [...new Set(data.map(d=>d.Make))].length;
+
+  const avgRange = (
+    data.reduce((sum,d)=> sum+(d["Electric Range"] || 0),0)/ totalEVs
+  ).toFixed(1);
+
+  const commonYear = Object.entries(
+    data.reduce((acc,d)=>{
+      acc[d["Model Year"]] = (acc[d["Model Year"]] || 0)+1;
+      return acc;
+    },{})
+  ).sort((a,b)=> b[1]-a[1])[0][0];
+
+
+
+  const getYearlyGrowth = (data) => {
+  const yearCounts = data.reduce((acc, d) => {
+    acc[d["Model Year"]] = (acc[d["Model Year"]] || 0) + 1;
+    return acc;
+  }, {});
+
+  const years = Object.keys(yearCounts).map(Number).sort((a, b) => a - b);
+  if (years.length < 2) return null;
+
+  const lastYear = years[years.length - 1];
+  const prevYear = years[years.length - 2];
+
+  const lastYearCount = yearCounts[lastYear];
+  const prevYearCount = yearCounts[prevYear];
+
+  const change = ((lastYearCount - prevYearCount) / prevYearCount) * 100;
+
+  return {
+    change: `${change.toFixed(1)}%`,
+    trend: change >= 0 ? "up" : "down",
+  };
+};
+
+const yearlyGrowth = getYearlyGrowth(data);
+
+  const stats = [
   {
-    title: "Total Revenue",
-    value: "$124,563",
-    change: "+12.5%",
-    trend: "up",
-    icon: DollarSign,
+    title: "Total EVs",
+    value: totalEVs.toLocaleString(),
+    change: yearlyGrowth?.change || "N/A",
+    trend: yearlyGrowth?.trend || "up",
+    icon: Car,
     color: "from-emerald-500 to-teal-600",
     bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
     textColor: "text-emerald-600 dark:text-emerald-400",
   },
   {
-    title: "Active Users",
-    value: "8,549",
+    title: "Unique Makes",
+    value: uniqueMakes,
     change: "+8.2%",
     trend: "up",
-    icon: Users,
+    icon: Battery,
     color: "from-blue-500 to-indigo-600",
     bgColor: "bg-blue-50 dark:bg-blue-900/20",
     textColor: "text-blue-600 dark:text-blue-400",
   }, // ✅ missing comma added here
   {
-    title: "Total Orders",
-    value: "2,847",
+    title: "Avg. Range",
+    value: `${avgRange} mi`,
     change: "+15.3%",
     trend: "up",
-    icon: ShoppingCart,
+    icon: Gauge,
     color: "from-purple-500 to-pink-500",
     bgColor: "bg-purple-50 dark:bg-purple-900/20",
     textColor: "text-purple-600 dark:text-purple-400",
   },
   {
-    title: "Page Views",
-    value: "45,892",
+    title: "Most Common Year",
+    value: commonYear,
     change: "-2.12%",
     trend: "down",
-    icon: Eye,
+    icon: Calendar,
     color: "from-orange-500 to-rose-500",
     bgColor: "bg-orange-50 dark:bg-orange-900/20",
     textColor: "text-orange-600 dark:text-orange-400",
   }
 ];
+  
+  // ---Stats config ---
 
 
-
-
-const StatsGrid = () => {
     return(
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"> 
             {stats.map((stats,index)=>{
@@ -63,7 +110,7 @@ const StatsGrid = () => {
                             {stats.trend === "up" ? <ArrowUpRight className="h-4 w-4 text-emerald-500"/> : <ArrowDownRight className="w-4 h-4 text-red-500" />}
                             <span className={` text-sm font-semibold ${stats.trend ==="up" ? "text-emerald-500":"text-red-500" }`}>{stats.change}</span>
                             <span className="text-sm text-slate-500 dark:text-slate-400">
-                                vs Last month
+                                vs Last Year
                             </span>
                         </div>
                     </div>

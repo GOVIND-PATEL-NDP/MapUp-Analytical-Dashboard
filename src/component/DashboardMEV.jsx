@@ -5,7 +5,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell
 } from "recharts";
 
-export default function Dashboard() {
+export default function DashboardMEV() {
   const [data, setData] = useState([]);
 
   useEffect(() => {
